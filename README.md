@@ -1,0 +1,2 @@
+# CamQC
+Camara de detalles
