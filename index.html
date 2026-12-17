@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cámara QC">
+<title>Cámara QC</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ============ INICIO ============ -->
+<div id="splash" class="splash" aria-label="Cámara QC">
+  <img src="img/ouroboros.svg" alt="" class="ouro">
+  <div class="sname">Cámara QC</div>
+  <div class="ssub">Control de calidad</div>
+</div>
+
+<!-- ============ CÁMARA ============ -->
+<section id="sCam" class="screen on" aria-label="Cámara">
+  <video id="video" playsinline muted autoplay></video>
+  <div id="frame" class="frame">
+    <div id="grid" class="grid"></div>
+    <div id="live" class="live"></div>
+  </div>
+
+  <div class="topbar">
+    <button id="bTorch" class="ico flash" type="button" aria-label="Flash apagado" title="Flash">
+      <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/><path class="slash" d="M3 3l18 18"/></svg>
+      <b id="flashLbl"></b>
+    </button>
+    <button id="bGrid" class="ico" type="button" aria-label="Cuadrícula" title="Cuadrícula">
+      <svg viewBox="0 0 24 24"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+    </button>
+    <button id="bTimer" class="ico txt" type="button" aria-label="Temporizador" title="Temporizador">0s</button>
+    <span class="res" id="res"></span>
+    <label class="ico txt hd" for="nativeCam" title="Cámara del teléfono: flash real y máxima calidad">HD</label>
+  </div>
+  <div id="flashHint" class="flashhint"></div>
+
+  <div id="zoom" class="zoom"></div>
+
+  <div class="bottombar">
+    <button id="bGal" class="thumb" type="button" aria-label="Ver fotos guardadas">
+      <img id="thumbImg" alt="">
+      <span id="badge" class="badge">0</span>
+    </button>
+    <button id="shutter" class="shutter" type="button" aria-label="Tomar foto"><span></span></button>
+    <button id="bFlip" class="ico round" type="button" aria-label="Cambiar cámara" title="Cambiar cámara">
+      <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2"/><path d="m14 9 .4 2-2-.2M10 17l-.4-2 2 .2"/></svg>
+    </button>
+  </div>
+
+  <div id="countdown" class="countdown"></div>
+  <div id="flashFx" class="flashfx"></div>
+
+  <div id="camErr" class="camerr">
+    <p id="camErrMsg">No se pudo abrir la cámara.</p>
+    <button id="bRetry" type="button" class="btn">Reintentar</button>
+    <label class="btn acc" for="nativeCam">Usar la cámara del teléfono</label>
+  </div>
+  <input type="file" id="nativeCam" accept="image/*" capture="environment" hidden>
+</section>
+
+<!-- ============ EDITOR / ANOTACIONES ============ -->
+<section id="sEdit" class="screen" aria-label="Anotar foto">
+  <header class="ebar">
+    <button id="eDiscard" class="btn ghost" type="button">Descartar</button>
+    <div id="eWhen" class="ewhen"></div>
+    <button id="eDone" class="btn acc" type="button">Siguiente</button>
+  </header>
+
+  <div id="stage" class="stage"><canvas id="cv"></canvas></div>
+
+  <div class="tools">
+    <div class="trow" id="toolBtns">
+      <button type="button" data-tool="pen" class="on" aria-label="Lápiz" title="Lápiz"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="m14 7 3 3"/></svg></button>
+      <button type="button" data-tool="arrow" aria-label="Flecha" title="Flecha"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M10 5h9v9"/></svg></button>
+      <button type="button" data-tool="circle" aria-label="Círculo" title="Círculo"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="7"/></svg></button>
+      <button type="button" data-tool="rect" aria-label="Rectángulo" title="Rectángulo"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button>
+      <button type="button" data-tool="text" aria-label="Texto" title="Texto"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
+      <span class="sep"></span>
+      <button type="button" id="bUndo" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button type="button" id="bClear" aria-label="Borrar todo" title="Borrar anotaciones"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+    </div>
+    <div class="trow">
+      <div class="colors" id="colors"></div>
+      <span class="sep"></span>
+      <div class="sizes" id="sizes"></div>
+    </div>
+  </div>
+
+  <!-- hoja de descripción -->
+  <div id="sheet" class="sheet" role="dialog" aria-label="Descripción">
+    <div class="sheetin">
+      <div class="handle"></div>
+      <div class="when2" id="sWhen"></div>
+      <label class="f" for="labor">Labor / ubicación <span>(opcional)</span></label>
+      <input type="text" id="labor" placeholder="Ej. Tj 680 – Nv 1100" autocomplete="off">
+      <label class="f" for="desc">Descripción <span>(opcional)</span></label>
+      <textarea id="desc" placeholder="¿Qué muestra la foto? Ej. Pull test perno helicoidal 7 pies, 12 t, conforme"></textarea>
+      <div class="chips" id="chips"></div>
+      <label class="chk"><input type="checkbox" id="toPhotos" checked> <span>Guardar también en la galería del teléfono (Fotos)</span></label>
+      <div class="row">
+        <button id="sBack" class="btn ghost" type="button">Volver a anotar</button>
+        <button id="sSave" class="btn ok" type="button">Guardar foto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- caja de texto para la herramienta Texto -->
+  <div id="txtBox" class="modal">
+    <div class="dlg">
+      <label class="f" for="txtIn">Texto sobre la foto</label>
+      <input type="text" id="txtIn" autocomplete="off" placeholder="Ej. Fisura, falta malla…">
+      <div class="row"><button id="txtNo" class="btn ghost" type="button">Cancelar</button><button id="txtOk" class="btn acc" type="button">Poner</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALERÍA ============ -->
+<section id="sGal" class="screen light" aria-label="Fotos guardadas">
+  <header class="gbar">
+    <button id="gBack" class="btn ghost" type="button" aria-label="Volver a la cámara">‹ Cámara</button>
+    <h1>Fotos QC <span id="gCount"></span></h1>
+  </header>
+  <div class="gtools">
+    <input type="search" id="q" placeholder="Buscar fecha, labor o descripción" aria-label="Buscar" autocomplete="off">
+    <button id="bAllPhotos" class="btn acc" type="button">Pasar a Fotos</button>
+    <button id="bZip" class="btn dark" type="button">Descargar ZIP</button>
+  </div>
+  <div id="ggrid" class="ggrid"></div>
+  <p class="gnote">Las fotos se guardan en este celular, dentro de la app. Descárgalas o compártelas al terminar la guardia.</p>
+</section>
+
+<!-- visor -->
+<div id="viewer" class="viewer" role="dialog" aria-label="Foto">
+  <img id="vImg" alt="">
+  <div class="vinfo" id="vInfo"></div>
+  <div class="vbar">
+    <button id="vShare" class="btn acc wide" type="button">Guardar en Fotos / Compartir</button>
+    <button id="vClose" class="btn ghost" type="button">Cerrar</button>
+    <button id="vDl" class="btn dark2" type="button">Descargar</button>
+    <button id="vDel" class="btn bad" type="button">Eliminar</button>
+  </div>
+</div>
+
+<!-- guardada: paso a la galería del teléfono -->
+<div id="saved" class="modal">
+  <div class="dlg center">
+    <img id="savedImg" alt="" class="savedimg">
+    <p class="big">Foto guardada en la app ✓</p>
+    <p class="small" id="savedHint">Toca el botón y elige <b>Guardar imagen</b> para tenerla en Fotos.</p>
+    <button id="savedGo" class="btn acc full" type="button">Guardar en Fotos</button>
+    <button id="savedNo" class="btn ghost full" type="button">Ahora no</button>
+  </div>
+</div>
+
+<!-- confirmación -->
+<div id="ask" class="modal">
+  <div class="dlg">
+    <p id="askMsg"></p>
+    <div class="row"><button id="askNo" class="btn ghost" type="button">Cancelar</button><button id="askYes" class="btn bad" type="button">Sí</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="jszip.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
